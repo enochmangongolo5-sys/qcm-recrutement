@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plateforme d'Évaluation Technique & Psychotechnique</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES GLOBALES & RESET
+       ========================================================================== */
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #64748b;
+
+      --success: #16a34a;
+      --excel: #15803d;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --purple: #7c3aed;
+      --teal: #0d9488;
+      --bg-main: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
+
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+    }
+    header h1 { font-size: 1.25rem; color: var(--primary); }
+
+    main { flex: 1; display: flex; justify-content: center; align-items: center; padding: 2rem 1rem; }
+
+    .container {
+      background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+      width: 100%; max-width: 800px; padding: 2.5rem; border: 1px solid var(--border); transition: max-width 0.3s ease;
+    }
+    .container.wide { max-width: 1250px; }
+
+    /* ==========================================================================
+       2. ÉLÉMENTS DE FORMULAIRE ET BOUTONS
+       ========================================================================== */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.65rem 1.25rem;
+      border: none; border-radius: 6px; background: var(--primary); color: white; font-weight: 600; cursor: pointer;
+      font-size: 0.95rem; transition: background-color 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary { background: var(--secondary); } .btn-secondary:hover { background: #475569; }
+    .btn-danger { background: var(--danger); } .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: var(--success); } .btn-success:hover { background: #15803d; }
+    .btn-excel { background: var(--excel); } .btn-excel:hover { background: #11632f; }
+    .btn-kpi { background: var(--purple); } .btn-kpi:hover { background: #6d28d9; }
+    .btn-teal { background: var(--teal); } .btn-teal:hover { background: #0f766e; }
+
+    /* ==========================================================================
+       3. ÉCRAN DU TEST & CHRONOMÈTRE
+       ========================================================================== */
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+    .timer-badge { background: #fef3c7; color: var(--warning); font-weight: 700; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+    .timer-badge.danger { background: #fee2e2; color: var(--danger); }
+
+    .progress-bar-bg { width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 1.5rem; }
+    .progress-bar-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+    .question-title { font-size: 1.2rem; margin-bottom: 1.5rem; }
+    .options-list { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+    .option-item { display: flex; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .option-item:hover { background: #eff6ff; border-color: var(--primary); }
+    .option-item input { margin-right: 1rem; }
+    .action-buttons { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+
+    /* ==========================================================================
+       4. DASHBOARD RECRUTEUR, TABLES & MODALES
+       ========================================================================== */
+    .table-responsive { width: 100%; overflow-x: auto; margin-top: 1.25rem; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+    th, td { padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f1f5f9; color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: #f8fafc; }
+
+    .badge { padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    .badge-tempo { background: #f3e8ff; color: #6b21a8; font-size: 0.75rem; margin-top: 2px; }
+
+    .hidden { display: none !important; }
+    .actions-flex { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+    /* Modal Styling */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+    .modal-card { background: white; padding: 2rem; border-radius: var(--radius); width: 100%; max-width: 500px; box-shadow: var(--shadow); }
+
+    /* KPI Styles */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .kpi-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; text-align: center; }
+    .kpi-card .kpi-value { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin: 0.25rem 0; }
+    .kpi-card .kpi-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Évaluation Technique</h1>
+    <div id="header-nav">
+      <button class="btn btn-secondary" id="btn-toggle-mode" onclick="showRecruiterLogin()">Espace Recruteur</button>
+      <button class="btn btn-secondary hidden" id="btn-candidate-mode" onclick="showCandidateHome()">Mode Candidat</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="container" id="main-container">
+      
+      <!-- ÉCRAN 1: ACCUEIL CANDIDAT -->
+      <section id="screen-candidate-home">
+        <h2 style="margin-bottom: 1rem;">Bienvenue à l'évaluation</h2>
+        <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Veuillez renseigner vos informations pour démarrer le test. Vous disposerez de 120 secondes par question.</p>
+        <form id="form-candidat" onsubmit="startTest(event)">
+          <div class="form-group">
+            <label for="cand-nom">Nom</label>
+            <input type="text" id="cand-nom" required placeholder="Ex: Kabamba">
+          </div>
+          <div class="form-group">
+            <label for="cand-prenom">Prénom</label>
+            <input type="text" id="cand-prenom" required placeholder="Ex: Jean">
+          </div>
+          <div class="form-group">
+            <label for="cand-email">Email</label>
+            <input type="email" id="cand-email" required placeholder="Ex: j.kabamba@example.com">
+          </div>
+          <button type="submit" class="btn" style="width: 100%;">Commencer le test</button>
+        </form>
+      </section>
+
+      <!-- ÉCRAN 2: TEST EN COURS -->
+      <section id="screen-test" class="hidden">
+        <div class="quiz-header">
+          <span id="quiz-progress-text" style="font-weight: 600;">Question 1 / 10</span>
+          <div class="timer-badge" id="timer-badge">
+            ⏱ Temps restant : <span id="timer-display">120</span>s
+          </div>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+
+        <div id="question-container">
+          <h3 class="question-title" id="q-title">Titre de la question</h3>
+          <form id="form-answers">
+            <div id="q-body" class="options-list"></div>
+            <div class="action-buttons">
+              <button type="button" class="btn btn-danger" onclick="abortTest()">Abandonner le test</button>
+              <button type="button" class="btn" id="btn-next" onclick="nextQuestion()">Question Suivante</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ÉCRAN 3: CONFIRMATION CANDIDAT -->
+      <section id="screen-confirmation" class="hidden" style="text-align: center;">
+        <h2 id="confirmation-title" style="color: var(--success); margin-bottom: 1rem;">Test terminé avec succès !</h2>
+        <p id="confirmation-text" style="margin-bottom: 2rem; color: var(--text-muted);">Vos réponses ont été enregistrées. Merci d'avoir répondu au questionnaire d'évaluation.</p>
+        <button class="btn" onclick="location.reload()">Retour à l'accueil</button>
+      </section>
+
+      <!-- ÉCRAN 4: AUTHENTIFICATION RECRUTEUR -->
+      <section id="screen-recruiter-login" class="hidden">
+        <h2 style="margin-bottom: 1rem;">Accès Espace Recruteur</h2>
+        <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Veuillez renseigner vos données de consultation et le code PIN d'accès.</p>
+        <form onsubmit="handleRecruiterLogin(event)">
+          <div class="form-group">
+            <label for="rec-nom">Nom & Prénom</label>
+            <input type="text" id="rec-nom" required placeholder="Ex: Admin RH">
+          </div>
+          <div class="form-group">
+            <label for="rec-email">Email Professionnel</label>
+            <input type="email" id="rec-email" required placeholder="Ex: rh@entreprise.com">
+          </div>
+          <div class="form-group">
+            <label for="rec-pin">Code PIN d'accès</label>
+            <input type="password" id="rec-pin" required placeholder="Code par défaut: 123456">
+          </div>
+          <button type="submit" class="btn" style="width: 100%;">Se connecter</button>
+        </form>
+      </section>
+
+      <!-- ÉCRAN 5: DASHBOARD RECRUTEUR -->
+      <section id="screen-recruiter-dashboard" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+          <h2>Tableau de bord Recruteur</h2>
+          <span id="recruiter-info" style="font-size:0.9rem; color:var(--text-muted);"></span>
+        </div>
+
+        <div class="actions-flex">
+          <button class="btn btn-teal" onclick="showCandidatesDatabase()">👥 BDD Candidats</button>
+          <button class="btn btn-secondary" onclick="showLoginHistory()">🔐 Historique Connexions</button>
+          <button class="btn btn-kpi" onclick="showKPIAnalytics()">📈 Analyse & Résumé (KPI)</button>
+          <button class="btn btn-excel" onclick="exportExcel()">📊 Exporter Excel (.csv)</button>
+          <button class="btn btn-success" onclick="exportData()">📁 Exporter (JSON)</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">📥 Importer (JSON)</button>
+          <input type="file" id="import-file" class="hidden" accept=".json" onchange="importData(event)">
+          <button class="btn btn-danger" onclick="clearAllData()">🗑 Vider tout l'historique</button>
+        </div>
+
+        <h3 style="margin-top:1.5rem; font-size:1.05rem; color:var(--text-muted);">Résultats des évaluations</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Candidat</th>
+                <th>Email</th>
+                <th>Date</th>
+                <th>Temps mis</th>
+                <th>Statut</th>
+                <th>Score</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="candidates-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ÉCRAN 6: BASE DE DONNÉES CANDIDATS (NOUVEAU) -->
+      <section id="screen-candidates-db" class="hidden">
+        <button class="btn btn-secondary" onclick="showDashboard()" style="margin-bottom: 1.5rem;">← Retour au tableau de bord</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+          <h2>Répertoire Général des Candidats (BDD)</h2>
+          <button class="btn btn-success" onclick="openAddCandidateModal()">➕ Ajouter un candidat</button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Candidat</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Date d'ajout / Inscription</th>
+                <th>Statut Évaluation</th>
+              </tr>
+            </thead>
+            <tbody id="db-candidates-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ÉCRAN 7: HISTORIQUE DES CONNEXIONS RECRUTEURS (NOUVEAU) -->
+      <section id="screen-login-history" class="hidden">
+        <button class="btn btn-secondary" onclick="showDashboard()" style="margin-bottom: 1.5rem;">← Retour au tableau de bord</button>
+        <h2 style="margin-bottom: 1.5rem;">Historique des Connexions Recruteurs</h2>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Date & Heure</th>
+                <th>Nom & Prénom</th>
+                <th>Email Professionnel</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="login-history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ÉCRAN 8: DÉTAILS D'UNE PRESTATION -->
+      <section id="screen-candidate-detail" class="hidden">
+        <button class="btn btn-secondary" onclick="showDashboard()" style="margin-bottom: 1.5rem;">← Retour au tableau de bord</button>
+        <h2 id="detail-candidate-title">Détails de la prestation</h2>
+        <p id="detail-candidate-meta" style="color: var(--text-muted); margin-bottom: 1.5rem;"></p>
+        <div id="detail-answers-list"></div>
+      </section>
+
+      <!-- ÉCRAN 9: ANALYSE & KPI -->
+      <section id="screen-kpi-analytics" class="hidden">
+        <button class="btn btn-secondary" onclick="showDashboard()" style="margin-bottom: 1.5rem;">← Retour au tableau de bord</button>
+        <h2 style="margin-bottom:0.5rem;">Analyse globale & Synthèse KPI</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Aperçu analytique des performances des candidats.</p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Candidats</div>
+            <div class="kpi-value" id="kpi-total-candidates">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Taux Réussite (≥50%)</div>
+            <div class="kpi-value" id="kpi-pass-rate" style="color:var(--success);">0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Score Moyen</div>
+            <div class="kpi-value" id="kpi-avg-score">0 / 22</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Temps Moyen / Cand.</div>
+            <div class="kpi-value" id="kpi-avg-time">0 min</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Taux d'Abandon</div>
+            <div class="kpi-value" id="kpi-abort-rate" style="color:var(--danger);">0%</div>
+          </div>
+        </div>
+
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:1.5rem; margin-bottom:1.5rem;">
+          <h3 style="color:#1e40af; margin-bottom:0.5rem;">📝 Synthèse Générale du Recruteur</h3>
+          <p id="kpi-summary-text" style="color:#1e3a8a; line-height:1.6; font-size:0.95rem;"></p>
+        </div>
+
+        <div style="background:#f1f5f9; border-radius:8px; padding:1.5rem; margin-bottom:1.5rem;">
+          <h3 style="margin-bottom:1rem;">🎯 Taux de Réussite par Question</h3>
+          <div id="kpi-questions-bars"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODALE: AJOUT MANUEL DE CANDIDAT DANS LA BDD -->
+  <div id="modal-add-candidate" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3 style="margin-bottom: 1rem;">Ajouter un nouveau candidat à la BDD</h3>
+      <form onsubmit="handleAddCandidate(event)">
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" id="new-cand-nom" required placeholder="Ex: Mukendi">
+        </div>
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" id="new-cand-prenom" required placeholder="Ex: Alain">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="new-cand-email" required placeholder="Ex: a.mukendi@example.com">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeAddCandidateModal()">Annuler</button>
+          <button type="submit" class="btn btn-success">Enregistrer dans la BDD</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       5. BANQUE DE QUESTIONS
+       ========================================================================== */
+    const questionsData = [
+      { id: 1, type: "qcm", question: "Dans un des Shops de Vodacom, un agent clientèle s'occupe de 4 clients. En gardant le même rapport, combien d'agents sont nécessaires pour 500 clients ?", options: ["75", "100", "125", "150"], reponseCorrecte: 2, points: 2 },
+      { id: 2, type: "qcm", question: "Mbuyi et Kanku disputent leur 24e partie de babyfoot. Les équipes ont fait 12 fois match nul et Kanku a gagné le tiers des autres parties. Combien de parties a remporté Mbuyi ?", options: ["3", "4", "5", "8"], reponseCorrecte: 3, points: 2 },
+      { id: 3, type: "qcm", question: "Mafuta économise pour ses études. Chaque fois qu'il dépose de l'argent à la banque, son père lui verse le double. Il a 7.200 F sur son compte. Combien a-t-il économisé seul ?", options: ["2.400 F", "3.000 F", "3.600 F", "4.800 F"], reponseCorrecte: 0, points: 2 },
+      { id: 4, type: "qcm", question: "Complétez la suite numérique logique suivante : 3, 7, 15, 31, 63, ?", options: ["125", "127", "129", "131"], reponseCorrecte: 1, points: 2 },
+      { id: 5, type: "qcm", question: "Une filiale enregistre une hausse d'abonnés de 20% la première année, suivie d'une baisse de 10% l'année suivante. Quel est l'impact global net ?", options: ["Une hausse de 10%", "Une hausse de 8%", "Une hausse de 12%", "Une stagnation (0%)"], reponseCorrecte: 1, points: 2 },
+      { id: 6, type: "qcm", question: "Parmi les mots suivants, lequel est mal orthographié ?", options: ["CELLULOID", "NONBRE", "BLASPHEME", "MONACO"], reponseCorrecte: 1, points: 1 },
+      { id: 7, type: "qcm", question: "Complétez la suite logique suivante : 10, 11, 13, 16, 20, ?", options: ["22", "23", "25", "26"], reponseCorrecte: 2, points: 2 },
+      { id: 8, type: "texte", question: "Reconstituez l'un des deux mots cachés dans la suite de syllabes : DOINCUGENDICEMENT", reponseCorrecte: "DOUCEMENT", points: 3 },
+      { id: 9, type: "qcm", question: "Si A > B, B = C et D < C, laquelle des assertions suivantes est OBLIGATOIREMENT FAUSSE ?", options: ["A > D", "D > B", "A > C", "C > D"], reponseCorrecte: 1, points: 2 },
+      { id: 10, type: "texte", question: "À 2 heures d'une présentation importante, vous décelez une erreur dans le calcul du ROI. Quelle est l'attitude professionnelle à adopter ?", reponseCorrecte: "Informer immédiatement le manager tout en proposant directement la version corrigée.", points: 3 }
+    ];
+
+    const TOTAL_POINTS_POSSIBLES = questionsData.reduce((sum, q) => sum + q.points, 0);
+
+    /* ==========================================================================
+       6. CLEFS LOCALSTORAGE ET ÉTAT
+       ========================================================================== */
+    const STORAGE_KEY_RESULTS = "eval_app_results_db";
+    const STORAGE_KEY_LOGINS = "eval_app_login_logs";
+    const STORAGE_KEY_CANDIDATES = "eval_app_candidates_db";
+
+    let currentCandidate = null;
+    let currentQuestionIndex = 0;
+    let candidateAnswers = [];
+    let timerInterval = null;
+    let timeLeft = 120;
+    let questionStartTime = null;
+
+    /* ==========================================================================
+       7. NAVIGATION ET VUES
+       ========================================================================== */
+    function setContainerWidth(isWide) {
+      const container = document.getElementById('main-container');
+      if (isWide) container.classList.add('wide');
+      else container.classList.remove('wide');
+    }
+
+    function hideAllScreens() {
+      const screens = [
+        'screen-candidate-home', 'screen-test', 'screen-confirmation',
+        'screen-recruiter-login', 'screen-recruiter-dashboard', 
+        'screen-candidate-detail', 'screen-kpi-analytics',
+        'screen-login-history', 'screen-candidates-db'
+      ];
+      screens.forEach(s => document.getElementById(s).classList.add('hidden'));
+      setContainerWidth(false);
+    }
+
+    function showCandidateHome() {
+      hideAllScreens();
+      document.getElementById('screen-candidate-home').classList.remove('hidden');
+      document.getElementById('btn-candidate-mode').classList.add('hidden');
+      document.getElementById('btn-toggle-mode').classList.remove('hidden');
+    }
+
+    function showRecruiterLogin() {
+      hideAllScreens();
+      document.getElementById('screen-recruiter-login').classList.remove('hidden');
+      document.getElementById('btn-candidate-mode').classList.remove('hidden');
+      document.getElementById('btn-toggle-mode').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       8. GESTION DES BDD & LOCAL STORAGE
+       ========================================================================== */
+    function getStoredData(key) {
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveData(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function registerCandidateInDB(nom, prenom, email) {
+      const candidates = getStoredData(STORAGE_KEY_CANDIDATES);
+      const exists = candidates.some(c => c.email.toLowerCase() === email.toLowerCase());
+      if (!exists) {
+        candidates.push({
+          id: "CND-" + Date.now().toString().slice(-6),
+          nom: nom,
+          prenom: prenom,
+          email: email,
+          dateAjout: new Date().toLocaleString('fr-FR')
+        });
+        saveData(STORAGE_KEY_CANDIDATES, candidates);
+      }
+    }
+
+    /* ==========================================================================
+       9. FLUX CANDIDAT
+       ========================================================================== */
+    function startTest(e) {
+      e.preventDefault();
+      currentCandidate = {
+        nom: document.getElementById('cand-nom').value,
+        prenom: document.getElementById('cand-prenom').value,
+        email: document.getElementById('cand-email').value
+      };
+
+      // Inscrire directement le candidat dans la BDD
+      registerCandidateInDB(currentCandidate.nom, currentCandidate.prenom, currentCandidate.email);
+
+      currentQuestionIndex = 0;
+      candidateAnswers = [];
+
+      hideAllScreens();
+      document.getElementById('screen-test').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (timerInterval) clearInterval(timerInterval);
+      timeLeft = 120;
+      questionStartTime = Date.now();
+      updateTimerDisplay();
+
+      const q = questionsData[currentQuestionIndex];
+      document.getElementById('quiz-progress-text').innerText = `Question ${currentQuestionIndex + 1} / ${questionsData.length}`;
+      document.getElementById('progress-bar-fill').style.width = `${(currentQuestionIndex / questionsData.length) * 100}%`;
+      document.getElementById('q-title').innerText = q.question;
+
+      const qBody = document.getElementById('q-body');
+      qBody.innerHTML = '';
+
+      if (q.type === 'qcm') {
+        q.options.forEach((opt, idx) => {
+          const label = document.createElement('label');
+          label.className = 'option-item';
+          label.innerHTML = `<input type="radio" name="answer" value="${idx}"><span>${opt}</span>`;
+          qBody.appendChild(label);
+        });
+      } else {
+        const div = document.createElement('div');
+        div.className = 'form-group';
+        div.innerHTML = `<textarea id="text-answer" rows="4" placeholder="Saisissez votre réponse ici..."></textarea>`;
+        qBody.appendChild(div);
+      }
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const badge = document.getElementById('timer-badge');
+      document.getElementById('timer-display').innerText = timeLeft;
+      if (timeLeft <= 15) badge.classList.add('danger');
+      else badge.classList.remove('danger');
+    }
+
+    function saveCurrentAnswer() {
+      const q = questionsData[currentQuestionIndex];
+      let userVal = null;
+      const timeSpentSec = Math.round((Date.now() - questionStartTime) / 1000);
+
+      if (q.type === 'qcm') {
+        const selected = document.querySelector('input[name="answer"]:checked');
+        userVal = selected ? parseInt(selected.value) : null;
+      } else {
+        const txt = document.getElementById('text-answer');
+        userVal = txt ? txt.value.trim() : "";
+      }
+
+      let isCorrect = false;
+      if (q.type === 'qcm') isCorrect = (userVal === q.reponseCorrecte);
+      else isCorrect = userVal !== "" && (q.reponseCorrecte.toLowerCase().includes(userVal.toLowerCase()) || userVal.toLowerCase().includes(q.reponseCorrecte.toLowerCase()));
+
+      candidateAnswers.push({
+        questionId: q.id,
+        reponseUtilisateur: userVal,
+        estCorrecte: isCorrect,
+        pointsGagnes: isCorrect ? q.points : 0,
+        tempsSecondes: timeSpentSec
+      });
+    }
+
+    function nextQuestion() {
+      if (timerInterval) clearInterval(timerInterval);
+      saveCurrentAnswer();
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questionsData.length) renderQuestion();
+      else finishTest(false);
+    }
+
+    function abortTest() {
+      if (confirm("Êtes-vous sûr de vouloir abandonner le test ?")) {
+        if (timerInterval) clearInterval(timerInterval);
+        saveCurrentAnswer();
+        finishTest(true);
+      }
+    }
+
+    function finishTest(isAborted = false) {
+      if (timerInterval) clearInterval(timerInterval);
+      const totalPoints = candidateAnswers.reduce((sum, item) => sum + item.pointsGagnes, 0);
+      const totalTimeSec = candidateAnswers.reduce((sum, item) => sum + (item.tempsSecondes || 0), 0);
+
+      const record = {
+        id: Date.now(),
+        candidat: currentCandidate,
+        date: new Date().toLocaleString('fr-FR'),
+        score: totalPoints,
+        tempsTotalSecondes: totalTimeSec,
+        estAbandonne: isAborted,
+        questionsTraitees: candidateAnswers.length,
+        totalQuestions: questionsData.length,
+        reponses: candidateAnswers
+      };
+
+      const results = getStoredData(STORAGE_KEY_RESULTS);
+      results.push(record);
+      saveData(STORAGE_KEY_RESULTS, results);
+
+      hideAllScreens();
+      const titleElem = document.getElementById('confirmation-title');
+      const textElem = document.getElementById('confirmation-text');
+
+      if (isAborted) {
+        titleElem.innerText = "Test interrompu";
+        titleElem.style.color = "var(--danger)";
+        textElem.innerText = "Vous avez mis fin au test. Vos réponses ont été transmises.";
+      } else {
+        titleElem.innerText = "Test terminé avec succès !";
+        titleElem.style.color = "var(--success)";
+        textElem.innerText = "Vos réponses ont été enregistrées avec succès.";
+      }
+
+      document.getElementById('screen-confirmation').classList.remove('hidden');
+    }
+
+    /* ==========================================================================
+       10. RECRUTEUR & HISTORIQUE DE CONNEXION
+       ========================================================================== */
+    function handleRecruiterLogin(e) {
+      e.preventDefault();
+      const nom = document.getElementById('rec-nom').value;
+      const email = document.getElementById('rec-email').value;
+      const pin = document.getElementById('rec-pin').value;
+
+      if (pin === "1234") {
+        // Enregistrer l'historique de connexion
+        const loginLogs = getStoredData(STORAGE_KEY_LOGINS);
+        loginLogs.unshift({
+          date: new Date().toLocaleString('fr-FR'),
+          nom: nom,
+          email: email,
+          statut: "Succès"
+        });
+        saveData(STORAGE_KEY_LOGINS, loginLogs);
+
+        document.getElementById('recruiter-info').innerText = `Connecté : ${nom} (${email})`;
+        showDashboard();
+      } else {
+        alert("Code PIN incorrect. Le code d'accès par défaut est 1234.");
+      }
+    }
+
+    function showDashboard() {
+      hideAllScreens();
+      setContainerWidth(true);
+      document.getElementById('screen-recruiter-dashboard').classList.remove('hidden');
+      renderCandidatesTable();
+    }
+
+    function formatTime(totalSeconds) {
+      if (!totalSeconds) return "0s";
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      return m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+
+    function renderCandidatesTable() {
+      const results = getStoredData(STORAGE_KEY_RESULTS);
+      const tbody = document.getElementById('candidates-tbody');
+      tbody.innerHTML = '';
+
+      if (results.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:2rem;">Aucun test enregistré.</td></tr>`;
+        return;
+      }
+
+      results.forEach(res => {
+        const tr = document.createElement('tr');
+        const badgeStatut = res.estAbandonne 
+          ? `<span class="badge badge-danger">Abandonné (${res.questionsTraitees}/${res.totalQuestions})</span>` 
+          : `<span class="badge badge-success">Complété</span>`;
+
+        tr.innerHTML = `
+          <td><strong>${res.candidat.nom} ${res.candidat.prenom}</strong></td>
+          <td>${res.candidat.email}</td>
+          <td>${res.date}</td>
+          <td>⏱ ${formatTime(res.tempsTotalSecondes || 0)}</td>
+          <td>${badgeStatut}</td>
+          <td><strong>${res.score} / ${TOTAL_POINTS_POSSIBLES} pts</strong></td>
+          <td style="text-align: right;">
+            <button class="btn btn-secondary" style="padding:0.35rem 0.75rem; font-size:0.85rem;" onclick="viewCandidateDetail(${res.id})">Détails</button>
+            <button class="btn btn-danger" style="padding:0.35rem 0.75rem; font-size:0.85rem;" onclick="deleteCandidateHistory(${res.id})">Supprimer</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showLoginHistory() {
+      hideAllScreens();
+      setContainerWidth(true);
+      document.getElementById('screen-login-history').classList.remove('hidden');
+
+      const logs = getStoredData(STORAGE_KEY_LOGINS);
+      const tbody = document.getElementById('login-history-tbody');
+      tbody.innerHTML = '';
+
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:2rem; color:var(--text-muted);">Aucune connexion enregistrée.</td></tr>`;
+        return;
+      }
+
+      logs.forEach(log => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${log.date}</td>
+          <td><strong>${log.nom}</strong></td>
+          <td>${log.email}</td>
+          <td><span class="badge badge-success">${log.statut}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ==========================================================================
+       11. BASE DE DONNÉES CANDIDATS (BDD CANDIDATS)
+       ========================================================================== */
+    function showCandidatesDatabase() {
+      hideAllScreens();
+      setContainerWidth(true);
+      document.getElementById('screen-candidates-db').classList.remove('hidden');
+
+      const candidates = getStoredData(STORAGE_KEY_CANDIDATES);
+      const results = getStoredData(STORAGE_KEY_RESULTS);
+      const tbody = document.getElementById('db-candidates-tbody');
+      tbody.innerHTML = '';
+
+      if (candidates.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">Aucun candidat dans la base de données.</td></tr>`;
+        return;
+      }
+
+      candidates.forEach(c => {
+        const hasPassed = results.some(r => r.candidat.email.toLowerCase() === c.email.toLowerCase());
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><code>${c.id}</code></td>
+          <td><strong>${c.nom}</strong></td>
+          <td>${c.prenom}</td>
+          <td>${c.email}</td>
+          <td>${c.dateAjout}</td>
+          <td>
+            ${hasPassed ? '<span class="badge badge-success">Test Effectué</span>' : '<span class="badge badge-info">En Attente</span>'}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openAddCandidateModal() {
+      document.getElementById('modal-add-candidate').classList.remove('hidden');
+    }
+
+    function closeAddCandidateModal() {
+      document.getElementById('modal-add-candidate').classList.add('hidden');
+    }
+
+    function handleAddCandidate(e) {
+      e.preventDefault();
+      const nom = document.getElementById('new-cand-nom').value;
+      const prenom = document.getElementById('new-cand-prenom').value;
+      const email = document.getElementById('new-cand-email').value;
+
+      registerCandidateInDB(nom, prenom, email);
+      closeAddCandidateModal();
+      showCandidatesDatabase();
+    }
+
+    /* ==========================================================================
+       12. DÉTAILS ET ANALYSE KPI
+       ========================================================================== */
+    function viewCandidateDetail(id) {
+      const results = getStoredData(STORAGE_KEY_RESULTS);
+      const res = results.find(item => item.id === id);
+      if (!res) return;
+
+      hideAllScreens();
+      setContainerWidth(true);
+      document.getElementById('screen-candidate-detail').classList.remove('hidden');
+
+      document.getElementById('detail-candidate-title').innerText = `Prestation de ${res.candidat.nom} ${res.candidat.prenom}`;
+      document.getElementById('detail-candidate-meta').innerText = `Email : ${res.candidat.email} | Date : ${res.date} | Score Total : ${res.score} / ${TOTAL_POINTS_POSSIBLES} Pts`;
+
+      const container = document.getElementById('detail-answers-list');
+      container.innerHTML = '';
+
+      res.reponses.forEach((ans, idx) => {
+        const qOriginale = questionsData.find(q => q.id === ans.questionId);
+        const card = document.createElement('div');
+        card.style.cssText = `border:1px solid var(--border); border-radius:6px; padding:1rem; margin-bottom:1rem; border-left:5px solid ${ans.estCorrecte ? 'var(--success)' : 'var(--danger)'}`;
+
+        let userAnsText = qOriginale.type === 'qcm' ? (ans.reponseUtilisateur !== null ? qOriginale.options[ans.reponseUtilisateur] : "Aucune") : (ans.reponseUtilisateur || "Aucune");
+        let correctAnsText = qOriginale.type === 'qcm' ? qOriginale.options[qOriginale.reponseCorrecte] : qOriginale.reponseCorrecte;
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong>Q${idx + 1}: ${qOriginale ? qOriginale.question : ''}</strong>
+            <span class="badge ${ans.estCorrecte ? 'badge-success' : 'badge-danger'}">${ans.estCorrecte ? 'Correct' : 'Incorrect'}</span>
+          </div>
+          <p><strong>Réponse donnée :</strong> ${userAnsText}</p>
+          <p style="color:var(--text-muted);"><strong>Réponse attendue :</strong> ${correctAnsText}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function showKPIAnalytics() {
+      const results = getStoredData(STORAGE_KEY_RESULTS);
+      if (results.length === 0) { alert("Aucune donnée disponible."); return; }
+
+      hideAllScreens();
+      setContainerWidth(true);
+      document.getElementById('screen-kpi-analytics').classList.remove('hidden');
+
+      const totalCand = results.length;
+      const totalAbandons = results.filter(r => r.estAbandonne).length;
+      const passRate = Math.round((results.filter(r => r.score >= (TOTAL_POINTS_POSSIBLES / 2)).length / totalCand) * 100);
+      const avgScore = (results.reduce((s, r) => s + r.score, 0) / totalCand).toFixed(1);
+      const avgTimeSec = Math.round(results.reduce((s, r) => s + (r.tempsTotalSecondes || 0), 0) / totalCand);
+
+      document.getElementById('kpi-total-candidates').innerText = totalCand;
+      document.getElementById('kpi-pass-rate').innerText = `${passRate}%`;
+      document.getElementById('kpi-avg-score').innerText = `${avgScore} / ${TOTAL_POINTS_POSSIBLES}`;
+      document.getElementById('kpi-avg-time').innerText = formatTime(avgTimeSec);
+      document.getElementById('kpi-abort-rate').innerText = `${Math.round((totalAbandons / totalCand) * 100)}%`;
+
+      document.getElementById('kpi-summary-text').innerHTML = `Sur <strong>${totalCand} candidat(s)</strong>, le taux de réussite (≥ 50%) s'élève à <strong>${passRate}%</strong> avec une moyenne générale de <strong>${avgScore}/${TOTAL_POINTS_POSSIBLES} pts</strong>. Temps moyen : <strong>${formatTime(avgTimeSec)}</strong>.`;
+    }
+
+    function deleteCandidateHistory(id) {
+      if (confirm("Supprimer cet historique ?")) {
+        let results = getStoredData(STORAGE_KEY_RESULTS).filter(item => item.id !== id);
+        saveData(STORAGE_KEY_RESULTS, results);
+        renderCandidatesTable();
+      }
+    }
+
+    function clearAllData() {
+      if (confirm("Réinitialiser toutes les données ?")) {
+        localStorage.removeItem(STORAGE_KEY_RESULTS);
+        localStorage.removeItem(STORAGE_KEY_LOGINS);
+        localStorage.removeItem(STORAGE_KEY_CANDIDATES);
+        renderCandidatesTable();
+      }
+    }
+
+    /* ==========================================================================
+       13. EXPORT & IMPORT
+       ========================================================================== */
+    function exportExcel() {
+      const results = getStoredData(STORAGE_KEY_RESULTS);
+      if (results.length === 0) return alert("Aucune donnée.");
+      let csvContent = "Nom;Prénom;Email;Date;Score\n";
+      results.forEach(res => {
+        csvContent += `"${res.candidat.nom}";"${res.candidat.prenom}";"${res.candidat.email}";"${res.date}";"${res.score}"\n`;
+      });
+      const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const downloadLink = document.createElement("a");
+      downloadLink.href = URL.createObjectURL(blob);
+      downloadLink.setAttribute("download", `export_${Date.now()}.csv`);
+      downloadLink.click();
+    }
+
+    function exportData() {
+      const results = getStoredData(STORAGE_KEY_RESULTS);
+      if (results.length === 0) return alert("Aucune donnée.");
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(results, null, 2)));
+      downloadAnchor.setAttribute("download", `export_${Date.now()}.json`);
+      downloadAnchor.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (Array.isArray(imported)) {
+            saveData(STORAGE_KEY_RESULTS, imported);
+            alert("Données importées avec succès.");
+            renderCandidatesTable();
+          }
+        } catch (err) { alert("Format invalide."); }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
